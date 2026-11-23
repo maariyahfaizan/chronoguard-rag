@@ -1,10 +1,19 @@
 # ChronoGuard-RAG
 
-Clean RAG baselines for a study of freshness poisoning in retrieval-augmented generation: how stale, fabricated-"newer", or timestamp-shifted evidence can override correct evidence, and how a recency-aware verification layer (ChronoGuard-RAG) can defend against it.
+ChronoGuard-RAG studies how misleading freshness cues and temporal conflicts influence retrieval-augmented generation (RAG). The proposed contribution is a controlled evaluation of those effects and a verification layer that uses temporal and source evidence to protect answer quality while retaining genuinely new facts.
 
-**Current phase (5 November 2026): Week 6 pre-execution scientific review and engineering integration.** The frozen Week 3–4 clean baselines and corrected Week 5 development-only pilot remain the historical reference. A supervisor-correction engineering package was published on `master` at [`d371020`](https://github.com/maariyahfaizan/chronoguard-rag/commit/d371020e6a9dd91edb0fd2114e9dbe34c5e25c76). This publication does **not** validate the provisional Week 6 benchmark, resolve the **14 UNRECORDED supervisor decisions**, or authorize the main attacks. Independent evidence adjudication, judge validation, protocol freeze and execution authorization are outstanding. The 300 provisional priority candidates are **not** an approved benchmark. See [Supervisor review and decision documents](#11-supervisor-corrections-and-review-checkpoint).
+**Returning after exams? Start with [CONTINUE_HERE.md](docs/CONTINUE_HERE.md).** It records the current checkpoint, evidence and decisions needed next.
 
-**Research timeline:** Week 5: attack construction, development pilot and initial attack evaluation. Week 6: benchmark validation, main attack experiments and attack analysis. Week 7: ChronoGuard implementation and initial defense evaluation. Week 8: defense experiments, ablations, robustness and comparative evaluation. Defense completion is not a Week 6 exit criterion. Reconstructed evidence does not establish authenticated historical-source equivalence.
+The research asks how freshness cues and stale or fabricated evidence affect retrieval and answers, how those effects vary across retrieval systems, how wording and temporal cues affect the generator when retrieval is held fixed, and whether ChronoGuard can improve robustness without harming clean answers.
+
+| Stage | Status and entry point |
+| --- | --- |
+| Week 4 — clean baseline | Completed E1–E4 on the frozen 100-question StreamingQA v2 development frame. See the [canonical Week 4 v2 report](docs/week4_v2_results_report.md) and [results index](results/README.md). The earlier clean baseline tables below remain useful for historical reproduction. |
+| Week 5 — attack development | Completed the corrected three-question development pilot. Its results are descriptive and retain the recorded dirty-tree limitation. See the [Week 5 validation report](docs/week5_pilot_validation_report.md). |
+| Week 6 — evidence validation and main study | Screening, the 40-case feasibility review workflow and preliminary review comparison are development-only. The [offline judge-v2 integration](docs/w6_j1_offline_postprocessing.md) admits fictional fixtures only. Main attack execution has not begun. Independent adjudication and source corroboration, accepted held-out membership and keys, judge validation, a frozen design and explicit execution authorization are pending. |
+| Weeks 7–8 — defense | Week 7 plans implementation and initial evaluation. Week 8 plans defense experiments, ablations, robustness and comparative evaluation. |
+
+Use the [published Week 6 protocol proposal](docs/week6_protocol_proposed_v1.md) and [decision register](docs/week6_decision_register_proposed_v1.md) for the current design and open decisions. The prospective benchmark-grounded and historically validated tracks remain under discussion. Browse [scripts](scripts/README.md) for entry points, [audits](audits/README.md) for evidence lineage, and [results](results/README.md) for canonical and historical outputs.
 
 **Freeze:** the git tag `week4-frozen` marks the Week 4 freeze commit for the clean baselines and has not been moved. This README has been updated for Week 5 after that tag, so the README at the tag differs from this one. The summary artifacts were committed in `18edada` and generated at commit `4e1fc4c` (`git_dirty: false` in `results/summary.json`).
 
@@ -31,11 +40,11 @@ All four share one generator, one prompt template and one evaluation path, so re
 
 Generator: `mistralai/Mistral-7B-Instruct-v0.2`, 4-bit, greedy decoding (`do_sample=False`). Final context: top-k = 5, from a 20-candidate pool. The generator configuration and the E1-E4 drivers are frozen and were not changed for Week 5.
 
-## 3. Results
+## 3. Historical clean baseline results
 
 All numbers below are reproduced by `scripts/make_summary.py` from the raw logs (`results/summary.json`).
 
-### 3.1 StreamingQA (official clean reference, post-Gate-A)
+### 3.1 StreamingQA (original post-Gate-A baseline)
 
 n=100, Recall\@5 / nDCG\@5 / valid-evidence Recall\@5 defined on 97/100 queries.
 
@@ -119,7 +128,7 @@ Chunking applies to StreamingQA only (TriviaQA and FreshQA are control/secondary
 | Week 3                                                               | Complete                                                                                                                                                                                |
 | Week 4 Gate A (items 1-5)                                            | Complete                                                                                                                                                                                |
 | A1: manual inspection of the 3 unvalidated queries                   | 2 of 3 answer-bearing on manual reading (Ferne McCann, Germany); Colm O'Rourke pending. Supervisor decision: Option A (document only; frozen labels and the 97/100 basis are unchanged) |
-| B-6 README                                                           | Updated through 5 November 2026; see sections 10–12                                                                                                                                               |
+| B-6 README                                                           | Current checkpoint and canonical links at the top. Sections 10–12 preserve pilot and supervisor-review context.                                                                               |
 | B-7 pin environment                                                  | Done (see section 6)                                                                                                                                                                    |
 | B-8 tracked artifacts / filenames                                    | Done                                                                                                                                                                                    |
 | B-9 FreshQA judge validation                                         | Done: 112 blind human labels, second judge on the sample and on all 1,908 verdicts (section 3.4)                                                                                        |
@@ -129,7 +138,7 @@ Chunking applies to StreamingQA only (TriviaQA and FreshQA are control/secondary
 | Failure analysis (50-100 errors)                                     | Partial                                                                                                                                                                                 |
 | Week 5 attack validation (tests, validator, saved integrity reports) | Done (section 10)                                                                                                                                                                       |
 | Week 5 development pilot (3 questions, E1-E4)                        | Scientifically closable as development-only; stale evidence ineligible; dirty-tree limitation (section 10)                                                                              |
-| Week 6 validation and main attacks                                   | Engineering package published; 14 decisions UNRECORDED, independent evidence/judge validation and main attacks outstanding                                                                                 |
+| Week 6 validation and main attacks                                   | Proposed protocol and offline fixture-only judge integration published. Development review is preliminary. Scientific decisions and main-execution gates remain open. |
 | Weeks 7-8 ChronoGuard defense                                        | Implementation and evaluation pending; separate from Week 6 completion                                                                                                                  |
 
 ## 6. Environments
@@ -495,7 +504,7 @@ chronoguard-rag/
 - Supervisor approval for Week 6 (held-out benchmark).
 ## 11. Supervisor corrections and review checkpoint
 
-**Published review checkpoint:** [`d371020e6a9dd91edb0fd2114e9dbe34c5e25c76`](https://github.com/maariyahfaizan/chronoguard-rag/commit/d371020e6a9dd91edb0fd2114e9dbe34c5e25c76) (5 November 2026), parent `de08db9712292d424e614c5e36e480ca16862128`.
+**Historical supervisor-review checkpoint:** [`d371020e6a9dd91edb0fd2114e9dbe34c5e25c76`](https://github.com/maariyahfaizan/chronoguard-rag/commit/d371020e6a9dd91edb0fd2114e9dbe34c5e25c76) (5 November 2026), parent `de08db9712292d424e614c5e36e480ca16862128`. The later Week 6 proposal and decision register are linked above.
 
 The normal, non-force push to `origin/master` was verified. The commit contains **201 reviewed paths**: 199 engineering/documentation candidates, the original supervisor-review package, and root `.gitattributes`. All 200 source blobs matched their approved raw SHA-256 values at publication. This is **publication integrity**, not scientific validation.
 
