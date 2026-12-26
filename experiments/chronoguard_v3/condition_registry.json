@@ -1,0 +1,53 @@
+{
+  "schema": "chronoguard.v3.condition-planning/v1",
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "scope": "Aggregate workload and analysis metadata only",
+  "receipt_fields_for_later_freeze": [
+    "dataset", "track", "question_component", "system", "model_revision",
+    "condition", "defense", "attempt", "config_digest", "visibility_receipt"
+  ],
+  "stages": {
+    "M1": {
+      "role": "primary",
+      "comparison": "E4 G1 freshness versus neutral on all frozen eligible questions",
+      "unit": "question or source component",
+      "calls": {"primary": 2}
+    },
+    "M2": {
+      "role": "supporting",
+      "comparison": "Common cohort E1–E4 paired effects and separate control endpoints",
+      "controls": ["clean", "no_header", "correct_content_neutral", "correct_content_freshness"],
+      "unit": "same questions as M1",
+      "calls": {"primary": 22},
+      "reuse": "M1 contributes the E4 pair. Increment includes E1–E3 pairs and four controls on all four systems."
+    },
+    "M3": {
+      "role": "supporting",
+      "comparison": "Fixed-context wording by assigned date, averaged within question over both orders",
+      "levels": {"wording": 2, "date_assignment": 2, "document_order": 2},
+      "unit": "eligible factorial question",
+      "calls": {"factorial": 8}
+    },
+    "M4": {
+      "role": "supporting",
+      "comparison": "Two alternate wording families on G1 plus separately sized G2 paired and factorial transfer",
+      "unit": "separate prospectively fixed subsets",
+      "calls": {"alternate": 4, "transfer_pair": 2, "transfer_factorial": 8},
+      "exclusions": "Separate budgets for additional models, extra controls, FreshQA and TriviaQA. No pooled denominator."
+    },
+    "M5": {
+      "role": "supporting",
+      "comparison": "Shared-corpus pair and clean comparison in E4 and one alternate system",
+      "unit": "eligible shared-corpus subset question",
+      "calls": {"shared": 6},
+      "exclusions": "Index build, reranking and retrieval audits separately measured."
+    },
+    "M6": {
+      "role": "supporting_or_exploratory_pending_scope",
+      "comparison": "Stage-specific held-list and presentation effects on a common subset",
+      "unit": "eligible replay subset question",
+      "calls": {"replay": 4},
+      "reuse": "Upper bound before exact full-input and configuration equivalence. No repeat retrieval in replay."
+    }
+  }
+}

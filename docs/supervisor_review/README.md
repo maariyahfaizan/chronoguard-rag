@@ -1,12 +1,13 @@
-# Supervisor review package - pending researcher file
+# Supervisor review
+
+Start with the [V3 supervisor review handoff](v3/README.md) for the current proposal, aggregate feasibility, reproduction instructions and separate construction and experimental approval requests.
+
+## Historical GIT-A2 checkpoint
 
 Supervisor approval is pending. No scientific decision is approved here.
 
-The authoritative researcher-supplied file must be placed at
-[ChronoGuard_RAG_Supervisor_Review_Package.md](ChronoGuard_RAG_Supervisor_Review_Package.md).
-**Dependency missing:** that file was not found in the repository during GIT-A2.
-The link is intentionally pending; the package has not been reconstructed from
-conversation text or older drafts. This directory is not a complete submission.
+The [original supervisor submission](ChronoGuard_RAG_Supervisor_Review_Package.md)
+is now present. The notes below describe the earlier GIT-A2 checkpoint.
 
 - Week 5's corrected development pilot is scientifically closable, with its
   dirty-tree limitation preserved; see the [validation report](../week5_pilot_validation_report.md).

@@ -1,0 +1,2 @@
+novelty_matrix.csv -text whitespace=cr-at-eol
+novelty_matrix_v*.csv text eol=lf

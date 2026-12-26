@@ -15,6 +15,8 @@ The research asks how freshness cues and stale or fabricated evidence affect ret
 
 Use the [published Week 6 protocol proposal](docs/week6_protocol_proposed_v1.md) and [decision register](docs/week6_decision_register_proposed_v1.md) for the current design and open decisions. The prospective benchmark-grounded and historically validated tracks remain under discussion. Browse [scripts](scripts/README.md) for entry points, [audits](audits/README.md) for evidence lineage, and [results](results/README.md) for canonical and historical outputs.
 
+The [V3 supervisor review handoff](docs/supervisor_review/v3/README.md) brings together the proposed narrow 2020 Track A protocol, aggregate development feasibility, novelty audit, offline fixtures and outstanding approval decisions.
+
 **Freeze:** the git tag `week4-frozen` marks the Week 4 freeze commit for the clean baselines and has not been moved. This README has been updated for Week 5 after that tag, so the README at the tag differs from this one. The summary artifacts were committed in `18edada` and generated at commit `4e1fc4c` (`git_dirty: false` in `results/summary.json`).
 
 ## 1. Datasets and roles
