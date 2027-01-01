@@ -12,7 +12,8 @@ from src.eval.recover_week6_targets_v1 import VERSION as RECOVERY_VERSION, targe
 
 
 VERSION = "chronoguard-fresh-streamingqa-preparation/v1"
-EXPOSURES = {"confirmed", "possible", "unknown", "independently_cleared"}
+ADMITTED_EXPOSURES = {"independent": "independently_cleared", "research_owner": "owner_reviewed"}
+EXPOSURES = {"confirmed", "possible", "unknown", *ADMITTED_EXPOSURES.values()}
 REVIEW_CHECKS = ("semantic_support", "answer_validation", "alias_validation",
                  "target_contradiction")
 TECHNICAL_CHECKS = ("document_recovery", "passage_identity")
@@ -45,7 +46,12 @@ def fingerprint(value):
 
 
 def policy_spec(policy):
-    shape(policy, "reference seed allocation reserve_depth replacement_reasons require_track_a_history")
+    fields = "reference seed allocation reserve_depth replacement_reasons require_track_a_history"
+    if isinstance(policy, dict) and "exposure_review" in policy:
+        fields += " exposure_review"
+    shape(policy, fields)
+    require(policy.get("exposure_review", "independent") in ("independent", "research_owner"),
+            "invalid exposure review policy")
     string(policy["reference"])
     require(type(policy["seed"]) is int, "seed must be an integer")
     require(type(policy["require_track_a_history"]) is bool, "invalid Track A history requirement")
@@ -72,7 +78,7 @@ def members(row, *, candidate):
         sources.append(target_parent(row["target_id"]))
         require(row["stratum"] in STRATA, "invalid stratum")
         require(row["exposure"] in EXPOSURES, "invalid exposure state")
-        if row["exposure"] == "independently_cleared":
+        if row["exposure"] in ADMITTED_EXPOSURES.values():
             string(row["exposure_ref"])
         elif row["exposure_ref"] is not None:
             string(row["exposure_ref"])
@@ -106,6 +112,7 @@ def components(entries):
 def prepare(candidates, prior, policy, lineage):
     """Return a draft frame. Inputs are projected metadata, never model outcomes."""
     policy_spec(policy)
+    admitted_exposure = ADMITTED_EXPOSURES[policy.get("exposure_review", "independent")]
     shape(lineage, "evaluation_sha256 exclusions_sha256 grouping_sha256")
     for value in lineage.values():
         digest(value)
@@ -134,7 +141,7 @@ def prepare(candidates, prior, policy, lineage):
         strata = {row["stratum"] for row in current}
         if historical or any(row["exposure"] == "confirmed" for row in current):
             reason = "prior_or_confirmed_development_overlap"
-        elif any(row["exposure"] != "independently_cleared" for row in current):
+        elif any(row["exposure"] != admitted_exposure for row in current):
             reason = "exposure_hold"
         elif len(strata) != 1:
             reason = "cross_stratum_group_hold"
@@ -230,6 +237,8 @@ def screen(frame, track, technical, reviews):
     """Replay an external review queue. Never infer final eligibility from checks."""
     require(track in {"A", "B"}, "unknown track")
     policy = frame["policy"]
+    require(track == "A" or policy.get("exposure_review", "independent") == "independent",
+            "research-owner exposure review is limited to Track A")
     requires_history = track == "B" or policy["require_track_a_history"]
     frame_hash = fingerprint(frame)
     queue_ids = {r["qa_id"] for r in frame["rows"] if r["disposition"] == "queue"}

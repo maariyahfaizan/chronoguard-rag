@@ -18,12 +18,14 @@ def prior():
             "source_ids": ["earlier-doc"], "reference": "fictional prior inventory"}
 
 
-def frame(rows, *, count=1, reserve=5):
-    return fresh.prepare(rows, [prior()],
-                         {"reference": "fictional policy", "seed": 42, "require_track_a_history": False,
-                          "allocation": {"recent": count, "past": 0},
-                          "reserve_depth": {"recent": reserve, "past": 0},
-                          "replacement_reasons": {"unsupported": "semantic_support"}},
+def frame(rows, *, count=1, reserve=5, exposure_review=None):
+    policy = {"reference": "fictional policy", "seed": 42, "require_track_a_history": False,
+              "allocation": {"recent": count, "past": 0},
+              "reserve_depth": {"recent": reserve, "past": 0},
+              "replacement_reasons": {"unsupported": "semantic_support"}}
+    if exposure_review is not None:
+        policy["exposure_review"] = exposure_review
+    return fresh.prepare(rows, [prior()], policy,
                          {"evaluation_sha256": "0" * 64, "exclusions_sha256": "1" * 64,
                           "grouping_sha256": "2" * 64})
 
@@ -64,6 +66,33 @@ def test_unresolved_exposure_holds_linked_component(exposure):
                                candidate("y", source="same"), candidate("z")]))
     assert result["x"]["disposition"] == result["y"]["disposition"] == "exposure_hold"
     assert result["z"]["disposition"] == "queue"
+
+
+def test_owner_review_is_explicit_and_does_not_relabel_independent_clearance():
+    reviewed = candidate("owner", exposure="owner_reviewed")
+    reviewed["exposure_ref"] = "fictional signed owner decision"
+    rows = [reviewed, candidate("independent")]
+    legacy = rows_by_id(frame(rows))
+    prepared = frame(rows, exposure_review="research_owner")
+    owner_policy = rows_by_id(prepared)
+    assert legacy["owner"]["disposition"] == "exposure_hold"
+    assert legacy["independent"]["disposition"] == "queue"
+    assert owner_policy["owner"]["disposition"] == "queue"
+    assert owner_policy["owner"]["exposure"] == "owner_reviewed"
+    assert owner_policy["independent"]["disposition"] == "exposure_hold"
+    assert legacy["owner"]["original_rank"] == owner_policy["owner"]["original_rank"]
+    with pytest.raises(ValueError, match="limited to Track A"):
+        fresh.screen(prepared, "B", {}, {})
+
+
+def test_owner_review_requires_reference_and_respects_component_holds():
+    reviewed = candidate("owner", source="shared", exposure="owner_reviewed")
+    with pytest.raises(ValueError, match="expected nonempty string"):
+        frame([reviewed], exposure_review="research_owner")
+    reviewed["exposure_ref"] = "fictional signed owner decision"
+    unresolved = candidate("unresolved", source="shared", exposure="unknown")
+    result = rows_by_id(frame([reviewed, unresolved], exposure_review="research_owner"))
+    assert {row["disposition"] for row in result.values()} == {"exposure_hold"}
 
 
 def test_gapped_ranks_and_predefined_replacement():
