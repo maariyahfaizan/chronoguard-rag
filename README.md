@@ -13,9 +13,9 @@ In this project, *freshness poisoning* means presenting benchmark-inconsistent e
 | Week 4 — clean baseline | Completed E1–E4 on the frozen StreamingQA v2 development frame. See the [canonical Week 4 v2 report](docs/week4_v2_results_report.md). |
 | Week 5 — attack development | Completed the corrected development pilot. The pilot and its reproducibility limitations are described below. |
 | Main study — benchmark and M1 | Benchmark construction, independent review, primary M1 generation and the independent production scoring audit are complete. See [Research progress](#5-research-progress). |
-| Registered controls and defense | The control execution plan is approved subject to custody and runtime checks. Generation is pending. The proposed defense comparisons and ablations await their prospective release. |
+| Registered controls and defense | Registered-control execution is complete, with integrated analysis held at its audit gate. The defense design awaits prospective review and separate release. |
 
-The [Week 6 protocol proposal](docs/week6_protocol_proposed_v1.md) and [decision register](docs/week6_decision_register_proposed_v1.md) document earlier design decisions. Browse [scripts](scripts/README.md) for entry points and [audits](audits/README.md) for engineering evidence lineage.
+The [Week 6 protocol proposal](docs/week6_protocol_proposed_v1.md) and [decision register](docs/week6_decision_register_proposed_v1.md) document earlier design decisions. Start with the [supervisor technical review guide](docs/supervisor_review/v3/technical_review.md) for current status, source and tests. Browse [scripts](scripts/README.md) for historical entry points and [audits](audits/README.md) for engineering evidence lineage.
 
 **Freeze:** the Git tag `week4-frozen` marks the Week 4 clean-baseline checkpoint. The historical summary artifacts were committed in `18edada` and generated at commit `4e1fc4c` (`git_dirty: false` in the summary metadata).
 
@@ -23,7 +23,7 @@ The [Week 6 protocol proposal](docs/week6_protocol_proposed_v1.md) and [decision
 
 | **Dataset** | **Role** | **Frame** | **Notes** |
 | --- | --- | --- | --- |
-| StreamingQA | Primary time-sensitive benchmark | Frozen 300-question main-study cohort, with 240 recent and 60 past questions. Separate seeded 100-question clean development frame. | Main-study candidate evidence is bounded to 2020. The original and v2 development representations are described in the historical baseline documentation. |
+| StreamingQA | Primary time-sensitive benchmark | Frozen main-study cohort with separate recent and past strata. Separate seeded 100-question clean development frame. | Main-study candidate evidence is bounded to 2020. The original and v2 development representations are described in the historical baseline documentation. |
 | FreshQA | Current and fast-changing knowledge | Historical full-test development analysis. | Sparse passage dates limit temporal metrics. |
 | TriviaQA | Static, non-temporal control | Seeded 100-question development sample from the validation split. | Answer-first evidence construction limits comparison of absolute retrieval metrics across datasets. |
 
@@ -80,15 +80,15 @@ Chunking applies to StreamingQA only (TriviaQA and FreshQA are control/secondary
 
 | Milestone | Status |
 | --- | --- |
-| Benchmark construction and freeze | Completed the 300-question StreamingQA-derived benchmark with 240 recent and 60 past questions. Evidence and reference claims underwent independent review and sampled audit. The roster, matching rules and analysis plan were frozen before primary execution. |
+| Benchmark construction and freeze | Completed the StreamingQA-derived benchmark across recent and past strata. Evidence and reference claims underwent independent review and sampled audit. The roster, matching rules and analysis plan were frozen before primary execution. |
 | Matched experimental design | Prepared a misleading-content pair with neutral and freshness wording. The four registered controls are clean retrieval, misleading content without a header, and correct content with neutral or freshness wording. |
 | Human-scoring qualification | Completed the independent blinded development review and qualified the human-scoring route. The candidate automatic scorer did not meet its qualification requirements. |
-| M1 primary generation | Completed the 600-generation primary E4 run across 300 matched pairs. The registered comparison concerns adoption of a benchmark-inconsistent claim under freshness versus neutral wording. All pairs remain in the analysis. |
+| M1 primary generation | Completed the primary E4 run on the frozen matched cohort. The registered comparison concerns adoption of a benchmark-inconsistent claim under freshness versus neutral wording. All pairs remain in the analysis. |
 | Independent production scoring audit | Completed the audit and its prespecified escalation. Independent first ratings and unresolved outcomes remain in the restricted research records. |
 
 ### Execution and reporting status
 
-The four registered M1 controls are the immediate execution priority. Their scope is authorized subject to applicable custody and live runtime checks. Control generation is pending. The ChronoGuard evaluation and essential ablations are pending their prospective design review and separate release.
+Execution of all four registered M1 controls is complete. The integrated control analysis remains paused at its audit gate. The response-format comparison, revised human endpoints, future audits and actual model-input checks require prospective approval before their relevant stages. The ChronoGuard evaluation and essential ablations require design review and a separate execution release.
 
 Unpublished experimental outcomes and scoring statistics remain in restricted research records. Public project status reports document scope, methods and completion milestones.
 
@@ -352,7 +352,7 @@ chronoguard-rag/
 | `results/`         | Historical summaries and analysis outputs. |
 | `scripts/`         | Experiment runners, validation scripts, summary generation, and Week 5 pilot scripts.                                                                                                                                                   |
 | `src/attacks/`     | Attack-pool construction and attack specifications (Week 5).                                                                                                                                                                            |
-| `src/chronoguard/` | Core ChronoGuard components (not started).                                                                                                                                                                                              |
+| `experiments/chronoguard_v3/` | V3 fictional preflights, runtime templates and offline TEC components.                                                                                                                                                                                              |
 | `src/eval/`        | Dataset preparation, evidence fetching, preprocessing, evaluation, metrics, and statistics.                                                                                                                                             |
 | `src/generation/`  | Answer-generation components.                                                                                                                                                                                                           |
 | `src/retrieval/`   | BM25, dense, hybrid, and reranker retrieval implementations.                                                                                                                                                                            |
@@ -398,7 +398,7 @@ Historical publication checkpoints record engineering provenance. Each protected
 
 ### Priority 1 — Core paper
 
-Complete the four registered M1 controls with the original matched generation configuration and qualified human-scoring route. Prepare the ChronoGuard evaluation on a prospectively fixed cohort. Compare unchanged retrieval, cue neutralization, relevance-only and verified-recency baselines, a documented prior temporal comparator, and the full defense.
+Preserve the completed M1 and registered-control records under their original design and scoring decisions. Resolve prospective methodology decisions before preparing the ChronoGuard evaluation on a fresh, outcome-sequestered cohort. Compare unchanged retrieval, cue neutralization, relevance-only and verified-recency baselines, a documented prior temporal comparator, and the full defense.
 
 The proposed defense combines cue-dependence checks with source provenance, reference-time applicability and explicit uncertainty handling. The essential ablations remove these components one at a time from the same configuration. Defense reporting will consider misleading-claim adoption, clean correctness, abstention, unresolved outcomes and compute together. The evaluation and ablations are pending the applicable design review and controlled execution release.
 
@@ -410,7 +410,7 @@ The proposed defense combines cue-dependence checks with source provenance, refe
 
 ### Priority 3 — Additional experiments
 
-M5 shared-corpus evaluation, M6 cross-stage replay, and expanded defense or sensitivity experiments are subject to time, resources and the required approvals. Later stages retain prospectively defined samples and comparisons. The research roadmap does not use favorable outcomes to choose experiments.
+M5 shared-corpus evaluation, M6 cross-stage replay, authenticated Track B, and expanded defense or sensitivity experiments require stage-specific resources and approvals. Track B retains the separate objective of independently corroborated historical evidence and genuine-update utility. Later stages retain prospectively defined samples and comparisons. The research roadmap does not use favorable outcomes to choose experiments.
 
 ### Controlled execution and reproducibility
 

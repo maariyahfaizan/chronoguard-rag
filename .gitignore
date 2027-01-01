@@ -39,3 +39,18 @@ data/raw/*
 data/processed/freshqa_control_pools.jsonl
 data/processed/freshqa_control_pools.jsonl__pycache__/
 *.pyc
+
+# Generated research outputs and separately held review material.
+# Existing tracked historical artifacts keep their tracked status.
+/.supervisor-review-worktree/
+/results/
+/logs/
+/data/processed/
+/docs/supervisor_review/source_documents/
+/docs/supervisor_review/v3/prospective_methodology_decision_package.md
+**/custodian_only/
+**/reviewer_packets/
+**/first_rating_returns/
+*_PRIVATE.*
+*_RESTRICTED.*
+*_CONFIDENTIAL.*
